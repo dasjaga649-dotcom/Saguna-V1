@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sai Analytics Dashboard</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <nav class="navbar">
+        <div class="nav-left">
+            <button class="sidebar-toggle" onclick="toggleSidebar()">&#9776;</button>
+            <span class="app-logo">SUGUNA POS</span>
+        </div>
+        <div class="nav-right">
+            <span class="user-info">Welcome, User</span>
+            <div class="profile-icon">U</div>
+        </div>
+    </nav>
+
+    <div class="page-layout">
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">Menu</div>
+            <ul class="sidebar-nav">
+                <li class="nav-item active">📊 <span>Analytics Dashboard</span></li>
+                <li class="nav-item">🛒 <span>Sales Reports</span></li>
+                <li class="nav-item">⚙️ <span>Settings</span></li>
+                <li class="nav-item">👤 <span>User Management</span></li>
+            </ul>
+        </aside>
+
+        <div class="content-wrapper" id="content-wrapper">
+            <div class="dashboard-container">
+                <header>
+                    <h1>Analytics Dashboard</h1>
+                    <div class="header-controls">
+                        <div class="dropdown-container">
+                            <label for="store-select">Store</label>
+                            <select id="store-select"></select>
+                        </div>
+                        <div class="filter-icon" onclick="toggleModal()">&#9881;</div>
+                    </div>
+                </header>
+
+                <main class="main-card">
+                    <div class="chart-header">
+                        <h2 id="chart-title"></h2>
+                        <div class="dropdown-container">
+                            <label for="param-select">Parameter</label>
+                            <select id="param-select">
+                                <option value="totalAmount">Turnover</option>
+                                <option value="profit">Profit</option>
+                                <option value="quantity">Quantity Sold</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="chart-container">
+                        <canvas id="myChart"></canvas>
+                    </div>
+
+                    <div class="period-toggles">
+                        <button class="active" data-period="daily">Today</button>
+                        <button data-period="weekly">This Week</button>
+                        <button data-period="monthly">This Month</button>
+                        <button data-period="yearly">This Year</button>
+                    </div>
+                </main>
+            </div>
+        </div>
+    </div>
+
+    <div id="filter-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Filters</h3>
+                <span class="close-btn" onclick="toggleModal()">&times;</span>
+            </div>
+            <div class="modal-options">
+                <div>
+                    <div class="filter-controls">
+                        <h4>Products</h4>
+                        <div>
+                            <button onclick="selectAllProducts()">Select All</button> |
+                            <button onclick="deselectAllProducts()">Deselect All</button>
+                        </div>
+                    </div>
+                    <div id="product-list"></div>
+                </div>
+                <div>
+                    <h4>Display Mode</h4>
+                    <select id="mode-select">
+                        <option value="combine">Combine</option>
+                        <option value="compare">Compare</option>
+                    </select>
+                </div>
+            </div>
+            <div class="modal-actions">
+                <button class="btn btn-secondary" onclick="toggleModal()">Close</button>
+                <button class="btn btn-primary" onclick="applyFilters()">Apply</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

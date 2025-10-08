@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sai Analytics Dashboard</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap');
+
+        :root {
+            --primary-color: #3B82F6;
+            --secondary-color: #F3F4F6;
+            --text-color: #1F2937;
+            --background-color: #F9FAFB;
+            --card-background: #FFFFFF;
+            --border-color: #E5E7EB;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--background-color);
+            color: var(--text-color);
+            line-height: 1.6;
+        }
+
+        .dashboard-container {
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            padding: 2rem;
+            gap: 1.5rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header-controls {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .dropdown-container {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .dropdown-container label {
+            font-weight: 600;
+        }
+
+        select {
+            padding: 0.5rem;
+            border: 1px solid var(--border-color);
+            border-radius: 0.375rem;
+            background-color: var(--card-background);
+            font-size: 1rem;
+            cursor: pointer;
+        }
+
+        .filter-icon {
+            font-size: 1.5rem;
+            cursor: pointer;
+            padding: 0.5rem;
+            border-radius: 0.5rem;
+            background-color: var(--secondary-color);
+            transition: background-color 0.2s;
+        }
+
+        .filter-icon:hover {
+            background-color: var(--border-color);
+        }
+        
+        .main-card {
+            background-color: var(--card-background);
+            border-radius: 1rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            padding: 2rem;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .chart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        #chart-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+        }
+
+        .period-toggles {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .period-toggles button {
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+            border: 1px solid var(--border-color);
+            background-color: var(--card-background);
+            cursor: pointer;
+            transition: background-color 0.2s, border-color 0.2s;
+        }
+
+        .period-toggles button.active, .period-toggles button:hover {
+            background-color: var(--primary-color);
+            color: var(--card-background);
+            border-color: var(--primary-color);
+        }
+
+        .chart-container {
+            position: relative;
+            height: 50vh;
+        }
+        
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            display: none; /* Initially hidden */
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal-content {
+            background-color: var(--card-background);
+            padding: 2rem;
+            border-radius: 1rem;
+            width: 90%;
+            max-width: 500px;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .modal-header h3 {
+            font-size: 1.25rem;
+            font-weight: 600;
+        }
+
+        .close-btn {
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+
+        .modal-options {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .modal-options h4 {
+            margin-bottom: 0.5rem;
+        }
+        
+        #product-list {
+            max-height: 200px;
+            overflow-y: auto;
+            border: 1px solid var(--border-color);
+            padding: 1rem;
+            border-radius: 0.5rem;
+        }
+
+        #product-list label {
+            display: block;
+            margin-bottom: 0.5rem;
+        }
+
+        .modal-actions {
+            margin-top: 1.5rem;
+            display: flex;
+            justify-content: flex-end;
+            gap: 1rem;
+        }
+
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.5rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .btn-secondary {
+            background-color: var(--secondary-color);
+            border: 1px solid var(--border-color);
+            color: var(--text-color);
+        }
+
+        .btn-primary {
+            background-color: var(--primary-color);
+            color: var(--card-background);
+            border: 1px solid var(--primary-color);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="dashboard-container">
+        <header>
+            <h1>Sai Analytics Dashboard</h1>
+            <div class="header-controls">
+                <div class="dropdown-container">
+                    <label for="store-select">Store</label>
+                    <select id="store-select"></select>
+                </div>
+                <div class="filter-icon" onclick="toggleModal()">&#9881;</div>
+            </div>
+        </header>
+
+        <main class="main-card">
+            <div class="chart-header">
+                <h2 id="chart-title"></h2>
+                <div class="dropdown-container">
+                    <label for="param-select">Parameter</label>
+                    <select id="param-select">
+                        <option value="totalAmount">Turnover</option>
+                        <option value="profit">Profit</option>
+                        <option value="quantity">Quantity Sold</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="chart-container">
+                <canvas id="myChart"></canvas>
+            </div>
+
+            <div class="period-toggles">
+                <button class="active" data-period="daily">Today</button>
+                <button data-period="weekly">This Week</button>
+                <button data-period="monthly">This Month</button>
+                <button data-period="yearly">This Year</button>
+            </div>
+        </main>
+    </div>
+
+    <div id="filter-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Filters</h3>
+                <span class="close-btn" onclick="toggleModal()">&times;</span>
+            </div>
+            <div class="modal-options">
+                <div>
+                    <h4>Products</h4>
+                    <div id="product-list"></div>
+                </div>
+                <div>
+                    <h4>Display Mode</h4>
+                    <select id="mode-select">
+                        <option value="combine">Combine</option>
+                        <option value="compare">Compare</option>
+                    </select>
+                </div>
+            </div>
+            <div class="modal-actions">
+                <button class="btn btn-secondary" onclick="toggleModal()">Close</button>
+                <button class="btn btn-primary" onclick="applyFilters()">Apply</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE_URL = 'http://localhost:5000/api/v1/analytics';
+
+        // Globals to store discovery data
+        let allStores = [];
+        let allProducts = [];
+        let myChart = null;
+
+        const storeSelect = document.getElementById('store-select');
+        const paramSelect = document.getElementById('param-select');
+        const periodToggles = document.querySelector('.period-toggles');
+        const modal = document.getElementById('filter-modal');
+        const productList = document.getElementById('product-list');
+        const modeSelect = document.getElementById('mode-select');
+        const chartTitle = document.getElementById('chart-title');
+
+        // Initial Data Fetch
+        async function fetchDiscoveryData() {
+            try {
+                const [storesRes, productsRes] = await Promise.all([
+                    fetch(`${API_BASE_URL}/discovery/stores`),
+                    fetch(`${API_BASE_URL}/discovery/products`)
+                ]);
+                allStores = await storesRes.json();
+                allProducts = await productsRes.json();
+                
+                populateDropdowns();
+                setupEventListeners();
+                fetchAndRenderChart();
+
+            } catch (error) {
+                console.error('Error fetching discovery data:', error);
+            }
+        }
+
+        function populateDropdowns() {
+            // Populate Store Dropdown
+            storeSelect.innerHTML = `<option value="ORG0000">Organization</option>`;
+            allStores.forEach(store => {
+                const option = document.createElement('option');
+                option.value = store.storeId;
+                option.textContent = store.storeName;
+                storeSelect.appendChild(option);
+            });
+        }
+        
+        function populateProductCheckboxes() {
+            productList.innerHTML = '';
+            const fragment = document.createDocumentFragment();
+
+            allProducts.forEach(product => {
+                // Create the elements using createElement
+                const label = document.createElement('label');
+                const input = document.createElement('input');
+                
+                // Set attributes and properties for the input
+                input.type = 'checkbox';
+                input.name = 'product';
+                input.value = product.sku;
+                input.checked = true; // All products are checked by default
+                
+                // Append the input to the label
+                label.appendChild(input);
+                
+                // Add the product name text to the label
+                label.appendChild(document.createTextNode(` ${product.itemName}`));
+                
+                // Append the final label to the document fragment
+                fragment.appendChild(label);
+            });
+
+            productList.appendChild(fragment);
+}
+
+        async function fetchAndRenderChart() {
+            const storeId = storeSelect.value;
+            const period = document.querySelector('.period-toggles button.active').dataset.period;
+            const param = paramSelect.value;
+            const mode = modeSelect.value;
+            const selectedProducts = Array.from(productList.querySelectorAll('input[name="product"]:checked')).map(cb => cb.value);
+
+            const requestBody = {
+                store_id: storeId,
+                period: period,
+                graph_param: param,
+                filters: {
+                    products: selectedProducts
+                },
+                mode: mode
+            };
+
+            const paramName = paramSelect.options[paramSelect.selectedIndex].text;
+            const periodName = document.querySelector('.period-toggles button.active').textContent;
+            const storeName = storeSelect.options[storeSelect.selectedIndex].text;
+            chartTitle.textContent = `${paramName} Trend for ${storeName} (${periodName})`;
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/dashboard/trend`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(requestBody),
+                });
+                const data = await response.json();
+                renderChart(data);
+            } catch (error) {
+                console.error('Error fetching chart data:', error);
+            }
+        }
+
+        function renderChart(data) {
+            const ctx = document.getElementById('myChart').getContext('2d');
+
+            if (myChart) {
+                myChart.destroy();
+            }
+            
+            const activePeriod = document.querySelector('.period-toggles button.active').dataset.period;
+            let readableLabels = data.labels;
+
+            if (activePeriod === 'weekly') {
+                const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+                // Adjust for 1-7 vs 0-6 index
+                readableLabels = data.labels.map(dayNum => days[dayNum - 1]); 
+            } else if (activePeriod === 'yearly') {
+                const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+                // Adjust for 1-12 vs 0-11 index
+                readableLabels = data.labels.map(monthNum => months[monthNum - 1]);
+            }
+
+            const chartDatasets = data.datasets.map(dataset => {
+                return {
+                    label: dataset.label,
+                    data: dataset.data,
+                    borderColor: getRandomColor(),
+                    tension: 0.3,
+                    fill: false,
+                    pointStyle: 'circle',
+                    pointRadius: 5,
+                    pointHoverRadius: 7
+                };
+            });
+
+            myChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: readableLabels,
+                    datasets: chartDatasets
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: { beginAtZero: true, title: { display: true, text: 'Amount/Count' } },
+                        x: { title: { display: true, text: 'Time Period' } }
+                    },
+                    plugins: {
+                        legend: { position: 'top' },
+                        tooltip: { mode: 'index', intersect: false }
+                    }
+                }
+            });
+        }
+
+        function setupEventListeners() {
+            storeSelect.addEventListener('change', fetchAndRenderChart);
+            paramSelect.addEventListener('change', fetchAndRenderChart);
+            periodToggles.addEventListener('click', (event) => {
+                if (event.target.tagName === 'BUTTON') {
+                    document.querySelector('.period-toggles .active').classList.remove('active');
+                    event.target.classList.add('active');
+                    fetchAndRenderChart();
+                }
+            });
+        }
+
+        function toggleModal() {
+            if (modal.style.display === 'flex') {
+                modal.style.display = 'none';
+            } else {
+                populateProductCheckboxes();
+                modal.style.display = 'flex';
+            }
+        }
+        
+        function applyFilters() {
+            fetchAndRenderChart();
+            toggleModal();
+        }
+
+        function getRandomColor() {
+            const r = Math.floor(Math.random() * 255);
+            const g = Math.floor(Math.random() * 255);
+            const b = Math.floor(Math.random() * 255);
+            return `rgb(${r}, ${g}, ${b})`;
+        }
+
+        document.addEventListener('DOMContentLoaded', fetchDiscoveryData);
+    </script>
+</body>
+</html>

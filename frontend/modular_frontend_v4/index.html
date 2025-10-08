@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sai Analytics Dashboard</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <nav class="navbar">
+        <div class="nav-left">
+            <button class="sidebar-toggle" onclick="toggleSidebar()">&#9776;</button>
+            <span class="app-logo">SAI : Suguna AI</span>
+        </div>
+        <div class="nav-right">
+            <span class="user-info">Welcome, User</span>
+            <div class="profile-icon">U</div>
+        </div>
+    </nav>
+
+    <div class="page-layout">
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">Menu</div>
+            <ul class="sidebar-nav">
+                <li class="nav-item active">📊 <span>Analytics Dashboard</span></li>
+                <li class="nav-item">🛒 <span>Sales Reports</span></li>
+                <li class="nav-item">⚙️ <span>Settings</span></li>
+                <li class="nav-item">👤 <span>User Management</span></li>
+            </ul>
+        </aside>
+
+        <div class="content-wrapper" id="content-wrapper">
+
+            <div class="dashboard-grid">
+
+                <section class="main-card full-width" id="store-analytics-card">
+                    
+                    <div class="analytics-control-bar">
+                        
+                        <div class="mode-toggles" id="analytics-mode-toggles">
+                            <button class="active" data-mode="org">Org Analytics</button>
+                            <button data-mode="store">Store Analytics</button>
+                            <button data-mode="customer">Customer Analytics</button>
+                        </div>
+                        
+                        <div class="search-box-container">
+                            <input type="text" id="entity-search" placeholder="Search Org/Store/Customer..." list="entity-suggestions">
+                            <datalist id="entity-suggestions"></datalist>
+                        </div>
+                        
+                    </div>
+                    
+                    <div class="chart-main-header">
+                        <button class="nav-arrow" id="prev-entity-btn" onclick="navigateEntity(-1)">&lt;</button>
+                        <h2 id="chart-title" class="chart-header-title">Organization | Trend (Turnover)</h2>
+                        <button class="nav-arrow" id="next-entity-btn" onclick="navigateEntity(1)">&gt;</button>
+                    </div>
+
+                    <div class="param-toggles">
+                        <button class="active" data-param="totalAmount">Turnover</button>
+                        <button data-param="profit">Profit</button>
+                        <button data-param="quantity">Quantity Sold</button>
+                    </div>
+
+                    <div class="chart-content-area">
+
+                        <div class="chart-container">
+                            <canvas id="myChart"></canvas>
+                        </div>
+                        
+                        <div class="chart-filters-right">
+                            <h4 class="filter-title">Product Filters</h4>
+                            <div class="filter-controls">
+                                <input type="text" id="product-search" placeholder="Search product...">
+                                <button class="filter-action-btn" onclick="selectAllProducts()">All</button>|
+                                <button class="filter-action-btn" onclick="deselectAllProducts()">None</button>
+                            </div>
+                            <div id="product-list" class="product-list-container">
+                                </div>
+                            
+                            <h4 class="filter-title mode-filter-title">Display Mode</h4>
+                            <div class="display-mode-toggles" id="mode-select-toggles">
+                                <button class="active" data-mode="combine">Combine</button>
+                                <button data-mode="compare">Compare</button>
+                            </div>
+                        </div>
+                    </div> 
+                    <div class="time-control-footer">
+                         <div class="control-group time-control-centered">
+                            <div class="period-navigation">
+                                <button class="nav-arrow large" id="prev-period-btn" onclick="navigatePeriod(-1)">&lt;</button>
+                                <div class="period-toggles" id="period-toggles-container">
+                                    <button class="active" data-period="daily">Today</button>
+                                    <button data-period="weekly">This Week</button>
+                                    <button data-period="monthly">This Month</button>
+                                    <button data-period="yearly">This Year</button>
+                                </div>
+                                <button class="nav-arrow large" id="next-period-btn" onclick="navigatePeriod(1)">&gt;</button>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+                    </div>
+                </section>
+
+                <section class="main-card half-width">
+                    <h2 class="card-placeholder-title">Product Mix (Pie Chart)</h2>
+                    <div class="placeholder-content">
+                        Placeholder for Pie Chart: Product Sales Breakdown.
+                    </div>
+                </section>
+
+                <section class="main-card half-width">
+                    <h2 class="card-placeholder-title">Store/Customer Comparison</h2>
+                    <div class="placeholder-content">
+                        Placeholder for Bar Chart: Top 5 Stores/Customers.
+                    </div>
+                </section>
+
+            </div>
+        </div>
+    </div>
+
+    <div id="filter-modal" class="modal" style="display: none;"></div>
+
+    <script src="script.js"></script>
+</body>
+</html>
